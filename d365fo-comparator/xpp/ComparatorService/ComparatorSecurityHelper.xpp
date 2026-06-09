@@ -1,0 +1,24 @@
+public class ComparatorSecurityHelper
+{
+    // Extend this set from a parameters table in production instead of hardcoding
+    static Set allowedTables()
+    {
+        Set s = new Set(Types::String);
+        s.add('custtable');
+        s.add('vendtable');
+        s.add('inventtable');
+        s.add('salestable');
+        s.add('purchline');
+        s.add('salesline');
+        s.add('inventtrans');
+        return s;
+    }
+
+    public static void assertTableAccess(str _tableName)
+    {
+        if (!allowedTables().in(strLwr(_tableName)))
+            throw error(strFmt(
+                "Table '%1' is not in the comparator allowlist. Contact your system administrator.",
+                _tableName));
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxModelInfo xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+  <AppliedUpdates />
+  <Customization>Allow</Customization>
+  <Description>D365 F&amp;O Comparator custom REST service — exposes metadata and raw table data for environment comparison.</Description>
+  <DisplayName>Comparator Service</DisplayName>
+  <Id>12345</Id>
+  <InstallMode>Extract</InstallMode>
+  <Layer>USR</Layer>
+  <ModelName>ComparatorService</ModelName>
+  <ModulePackage>ComparatorService</ModulePackage>
+  <Name>ComparatorService</Name>
+  <Publisher>D365Comparator</Publisher>
+  <ReleaseStatus>Released</ReleaseStatus>
+  <Version>1.0.0.0</Version>
+</AxModelInfo>

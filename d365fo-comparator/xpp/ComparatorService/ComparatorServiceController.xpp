@@ -1,0 +1,102 @@
+/// <summary>
+/// Custom REST service for the D365FO Comparator tool.
+/// Exposes metadata and raw table data not available via OData.
+/// Deploy via LCS or VS AOT into each F&O environment.
+/// </summary>
+[SysEntryPointAttribute(true)]
+public class ComparatorServiceController extends SysOperationServiceController
+{
+    // GET /api/services/ComparatorService/ComparatorServiceGroup/getMetadata?tableName=CustTable
+    public ComparatorMetadataContract getMetadata(str _tableName)
+    {
+        ComparatorMetadataContract contract = new ComparatorMetadataContract();
+        DictTable dictTable;
+        DictField dictField;
+        int fieldId;
+
+        dictTable = new DictTable(tableName2Id(_tableName));
+        if (!dictTable)
+            throw error(strFmt("Table '%1' not found.", _tableName));
+
+        contract.parmTableName(_tableName);
+        contract.parmTableLabel(dictTable.label());
+        contract.parmPrimaryKey(dictTable.primaryIndex() ?
+            fieldId2Name(dictTable.id(), index2FieldId(dictTable.primaryIndex(), 1)) : '');
+
+        List fields = new List(Types::Class);
+        fieldId = dictTable.fieldNext(0);
+        while (fieldId)
+        {
+            dictField = new DictField(dictTable.id(), fieldId);
+            if (dictField.isSystem() == false)
+            {
+                ComparatorFieldContract fieldContract = new ComparatorFieldContract();
+                fieldContract.parmFieldName(dictField.name());
+                fieldContract.parmFieldLabel(dictField.label());
+                fieldContract.parmFieldType(enum2Str(dictField.baseType()));
+                fieldContract.parmIsMandatory(dictField.mandatory());
+                fields.addEnd(fieldContract);
+            }
+            fieldId = dictTable.fieldNext(fieldId);
+        }
+        contract.parmFields(fields);
+        return contract;
+    }
+
+    // POST /api/services/ComparatorService/ComparatorServiceGroup/getData
+    public ComparatorDataPageContract getData(ComparatorDataRequestContract _request)
+    {
+        ComparatorDataPageContract page = new ComparatorDataPageContract();
+        Common  buffer;
+        Query   query;
+        QueryBuildDataSource qbds;
+        QueryRun queryRun;
+        List records = new List(Types::Class);
+        int recordCount = 0;
+        int skipCount   = _request.parmSkipToken() ? str2Int(_request.parmSkipToken()) : 0;
+        int pageSize    = _request.parmPageSize() > 0 ? _request.parmPageSize() : 500;
+
+        ComparatorSecurityHelper::assertTableAccess(_request.parmTableName());
+
+        changecompany(_request.parmCompanyId())
+        {
+            query = new Query();
+            qbds  = query.addDataSource(tableName2Id(_request.parmTableName()));
+
+            if (_request.parmFields())
+            {
+                ListEnumerator fe = _request.parmFields().getEnumerator();
+                while (fe.moveNext())
+                    qbds.addSelectionField(fieldName2Id(tableName2Id(_request.parmTableName()), fe.current()));
+            }
+
+            if (_request.parmFilterExpression())
+            {
+                qbds.addRange(fieldName2Id(tableName2Id(_request.parmTableName()), _request.parmFilterField()))
+                    .value(_request.parmFilterExpression());
+            }
+
+            queryRun = new QueryRun(query);
+
+            while (recordCount < skipCount && queryRun.next())
+                recordCount++;
+
+            int fetched = 0;
+            while (queryRun.next() && fetched < pageSize)
+            {
+                buffer = queryRun.get(tableName2Id(_request.parmTableName()));
+                records.addEnd(ComparatorTableHelper::bufferToContract(buffer, _request.parmFields()));
+                fetched++;
+                recordCount++;
+            }
+
+            boolean hasMore = queryRun.next();
+            page.parmHasMore(hasMore);
+            page.parmNextSkipToken(hasMore ? int2Str(recordCount) : '');
+            page.parmTotalFetched(fetched);
+        }
+
+        page.parmRecords(records);
+        return page;
+    }
+}

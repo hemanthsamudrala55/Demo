@@ -1,0 +1,36 @@
+public class ComparatorTableHelper
+{
+    public static ComparatorRecordContract bufferToContract(Common _buffer, List _fields)
+    {
+        ComparatorRecordContract rec = new ComparatorRecordContract();
+        DictTable dictTable = new DictTable(_buffer.TableId);
+        Map fieldValues = new Map(Types::String, Types::String);
+        ListEnumerator le;
+
+        if (_fields)
+        {
+            le = _fields.getEnumerator();
+            while (le.moveNext())
+            {
+                str fieldName = le.current();
+                int fId = fieldName2Id(_buffer.TableId, fieldName);
+                if (fId)
+                    fieldValues.insert(fieldName, any2Str(_buffer.(fId)));
+            }
+        }
+        else
+        {
+            int fieldId = dictTable.fieldNext(0);
+            while (fieldId)
+            {
+                DictField df = new DictField(_buffer.TableId, fieldId);
+                if (!df.isSystem())
+                    fieldValues.insert(df.name(), any2Str(_buffer.(fieldId)));
+                fieldId = dictTable.fieldNext(fieldId);
+            }
+        }
+
+        rec.parmFieldValues(fieldValues);
+        return rec;
+    }
+}

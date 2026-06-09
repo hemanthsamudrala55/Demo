@@ -1,0 +1,61 @@
+[DataContractAttribute]
+public class ComparatorMetadataContract
+{
+    str tableName;
+    str tableLabel;
+    str primaryKey;
+    List fields;
+
+    [DataMemberAttribute] public str  parmTableName(str  _v = tableName)  { tableName  = _v; return tableName;  }
+    [DataMemberAttribute] public str  parmTableLabel(str _v = tableLabel) { tableLabel = _v; return tableLabel; }
+    [DataMemberAttribute] public str  parmPrimaryKey(str _v = primaryKey) { primaryKey = _v; return primaryKey; }
+    [DataMemberAttribute] public List parmFields(List    _v = fields)     { fields     = _v; return fields;     }
+}
+
+[DataContractAttribute]
+public class ComparatorFieldContract
+{
+    str fieldName;
+    str fieldLabel;
+    str fieldType;
+    boolean isMandatory;
+
+    [DataMemberAttribute] public str     parmFieldName(str     _v = fieldName)    { fieldName    = _v; return fieldName;    }
+    [DataMemberAttribute] public str     parmFieldLabel(str    _v = fieldLabel)   { fieldLabel   = _v; return fieldLabel;   }
+    [DataMemberAttribute] public str     parmFieldType(str     _v = fieldType)    { fieldType    = _v; return fieldType;    }
+    [DataMemberAttribute] public boolean parmIsMandatory(boolean _v = isMandatory){ isMandatory  = _v; return isMandatory; }
+}
+
+[DataContractAttribute]
+public class ComparatorDataRequestContract
+{
+    str  tableName;
+    str  companyId;
+    List fields;
+    str  filterField;
+    str  filterExpression;
+    int  pageSize;
+    str  skipToken;
+
+    [DataMemberAttribute] public str  parmTableName(str  _v = tableName)         { tableName        = _v; return tableName;        }
+    [DataMemberAttribute] public str  parmCompanyId(str  _v = companyId)         { companyId        = _v; return companyId;        }
+    [DataMemberAttribute] public List parmFields(List    _v = fields)            { fields           = _v; return fields;           }
+    [DataMemberAttribute] public str  parmFilterField(str _v = filterField)      { filterField      = _v; return filterField;      }
+    [DataMemberAttribute] public str  parmFilterExpression(str _v = filterExpression){ filterExpression = _v; return filterExpression; }
+    [DataMemberAttribute] public int  parmPageSize(int   _v = pageSize)          { pageSize         = _v; return pageSize;         }
+    [DataMemberAttribute] public str  parmSkipToken(str  _v = skipToken)         { skipToken        = _v; return skipToken;        }
+}
+
+[DataContractAttribute]
+public class ComparatorDataPageContract
+{
+    List    records;
+    boolean hasMore;
+    str     nextSkipToken;
+    int     totalFetched;
+
+    [DataMemberAttribute] public List    parmRecords(List    _v = records)           { records       = _v; return records;       }
+    [DataMemberAttribute] public boolean parmHasMore(boolean _v = hasMore)           { hasMore       = _v; return hasMore;       }
+    [DataMemberAttribute] public str     parmNextSkipToken(str _v = nextSkipToken)   { nextSkipToken = _v; return nextSkipToken; }
+    [DataMemberAttribute] public int     parmTotalFetched(int  _v = totalFetched)    { totalFetched  = _v; return totalFetched;  }
+}
